@@ -15,6 +15,7 @@ Una tool por archivo. Agregar una tool es crear un archivo aquí; `registry.regi
 | `leer_pagina.py` | no | Semana 12: descarga una página y devuelve su texto, con sandbox ligero (solo http(s), sin hosts privados, tiempo y tamaño máximos, recorte a 4,000 caracteres). |
 | `crear_plan.py` | no | Semana 13: plan mode libre. El plan es texto; `plan_para_instrucciones` lo muestra con su avance (por coincidencia de nombres) en cada vuelta. |
 | `crear_plan_estructurado.py` | no | Semana 13: plan mode estructurado. Cada paso es una tool con argumentos; rechaza tools que el agente no tiene; `avance_estructurado` compara exacto: faltaron, fuera del plan, orden. |
+| `consultar_especialista.py` | no | Semana 13, comentada: un agente como tool escrito a mano, con el contrato decidido por el código (argumentos separados, estado de la sesión como entrada, respuesta con tools usadas y costo). Al lado de `as_tool` para comparar. |
 | `registry.py` | | Decoradores `@progreso` y `@side_effect`, la regla `_requiere_aprobacion`, el registro. |
 
 Anatomía de una tool:
