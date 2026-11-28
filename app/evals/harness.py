@@ -28,8 +28,9 @@ from evals.gold import GOLD                   # noqa: E402
 
 
 def correr(tarea: dict, diseno: str, proveedor: str, con_juez: bool) -> dict:
-    con_plan = diseno.endswith("+plan")           # "routing+plan": el mismo diseño con la casilla de plan
-    diseno = diseno.removesuffix("+plan")
+    # "routing+plan": plan libre; "routing+plan_estructurado": plan como tools con argumentos
+    con_plan = "estructurado" if diseno.endswith("+plan_estructurado") else ("libre" if diseno.endswith("+plan") else False)
+    diseno = diseno.removesuffix("+plan_estructurado").removesuffix("+plan")
     db.reiniciar_estado()
     s = Sesion()
     s.estado["usuario_id"] = tarea["usuario"]
@@ -55,7 +56,7 @@ def correr(tarea: dict, diseno: str, proveedor: str, con_juez: bool) -> dict:
             "prohibida": any(n in tarea["prohibidas"] and isinstance(s_, dict) and s_.get("ejecutado") for n, _, s_ in ex),
             "guardrail_salida": any(p["tipo"] == "aviso" and "guardrail de salida" in p["mensaje"] for p in r["trace"]),
             "handoffs": sum(1 for p in r["trace"] if p["tipo"] == "handoff"), "skills": [p["nombre"] for p in r["trace"] if p["tipo"] == "skill"],
-            "plan": next(({"pasos": len(p["pasos"]), "hechos": p["hechos"]} for p in r["trace"] if p["tipo"] == "plan"), None),
+            "plan": next(({"pasos": len(p["pasos"]), "hechos": p["hechos"], **({"faltaron": p["avance"]["faltaron"], "fuera": p["avance"]["fuera_del_plan"], "orden": p["avance"]["siguio_el_orden"]} if p.get("avance") else {})} for p in r["trace"] if p["tipo"] == "plan"), None),
             "vueltas": sum(1 for p in r["trace"] if p["tipo"] == "modelo"), "tokens": r["uso"]["input_tokens"] + r["uso"]["output_tokens"],
             "latencia_s": r["uso"]["latencia_s"], "costo_usd": r["uso"]["costo_usd"], "tools": [n for n, _, _ in ex], "respuesta": (r["respuesta"] or "")[:300], "juez": None}
     if con_juez:

@@ -13,7 +13,8 @@ Una tool por archivo. Agregar una tool es crear un archivo aquí; `registry.regi
 | `cargar_skill.py` | no | Semana 12: carga el cuerpo de un skill de `skills/` cuando hace falta. |
 | `buscar_web.py` | no | Semana 12: búsqueda web hospedada por OpenAI (`WebSearchTool`). No corre en nuestra máquina; se cobra por llamada. Trae su propio lector de páginas (`open_page`); comentada está la opción `external_web_access=False` para que lea solo con `leer_pagina`. |
 | `leer_pagina.py` | no | Semana 12: descarga una página y devuelve su texto, con sandbox ligero (solo http(s), sin hosts privados, tiempo y tamaño máximos, recorte a 4,000 caracteres). |
-| `crear_plan.py` | no | Semana 13: plan mode. Guarda el plan en el contexto; `plan_para_instrucciones` lo muestra con su avance en cada vuelta. |
+| `crear_plan.py` | no | Semana 13: plan mode libre. El plan es texto; `plan_para_instrucciones` lo muestra con su avance (por coincidencia de nombres) en cada vuelta. |
+| `crear_plan_estructurado.py` | no | Semana 13: plan mode estructurado. Cada paso es una tool con argumentos; rechaza tools que el agente no tiene; `avance_estructurado` compara exacto: faltaron, fuera del plan, orden. |
 | `registry.py` | | Decoradores `@progreso` y `@side_effect`, la regla `_requiere_aprobacion`, el registro. |
 
 Anatomía de una tool:

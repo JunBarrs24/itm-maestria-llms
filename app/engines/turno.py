@@ -27,7 +27,7 @@ def _normalizar(opciones: dict) -> dict:
         "effort": opciones.get("effort") if opciones.get("effort") in config.EFFORTS else config.REASONING_EFFORT,
         "compresor": opciones.get("compresor") if opciones.get("compresor") in config.COMPRESORES else config.COMPRESOR,
         "proveedor": opciones.get("proveedor") if opciones.get("proveedor") in models.PROVEEDORES else "openai",
-        "con_plan": bool(opciones.get("con_plan", False)),
+        "con_plan": opciones.get("con_plan") if opciones.get("con_plan") in ("libre", "estructurado") else ("libre" if opciones.get("con_plan") is True else False),
     }
 
 
@@ -62,7 +62,9 @@ def preparar(sesion: Sesion, texto: str, opciones: dict):
         regla = "un agente de triage entrega a un especialista" + (" (paquete mínimo)" if o["diseno"] == "handoffs_minimo" else " (historial completo)")
     sesion.estado["modo"] = modo
     contexto_app = {"usuario_id": sesion.estado.get("usuario_id"), "side_effects_automaticos": o["side_effects"], "modo": modo,
-                    "ejecutadas": [], "skills_cargados": [], "cambios_de_modo": [], "tools_llamadas": [], "con_plan": o["con_plan"]}
+                    "ejecutadas": [], "skills_cargados": [], "cambios_de_modo": [], "tools_llamadas": [], "con_plan": bool(o["con_plan"]), "plan_modo": o["con_plan"] or None}
+    if agente is not None:
+        contexto_app["tools_disponibles"] = [t.name for t in agente.tools]   # el plan estructurado valida contra esta lista
     if modo == "triage":
         visibles = ["transfer_to_*"]
     elif o["diseno"] == "orquestador":
@@ -96,8 +98,13 @@ def cerrar(sesion: Sesion, texto: str, o: dict, salida: dict, trace: list[dict],
         trace.append({"tipo": "modo", "de": c["de"], "a": c["a"]})
     if contexto_app.get("plan"):
         hechos = sum(1 for p in contexto_app["plan"] if p["hecho"])
-        trace.append({"tipo": "plan", "pasos": [p["paso"] for p in contexto_app["plan"]], "hechos": hechos,
-                      "tools_llamadas": contexto_app.get("tools_llamadas", [])})
+        entrada = {"tipo": "plan", "modo": contexto_app.get("plan_modo"), "pasos": [p["paso"] for p in contexto_app["plan"]], "hechos": hechos,
+                   "tools_llamadas": [t for t in contexto_app.get("tools_llamadas", []) if not t.startswith("crear_plan")]}
+        if contexto_app.get("plan_estructurado"):
+            from tools.crear_plan_estructurado import avance_estructurado
+            class _Ctx: context = contexto_app
+            entrada["avance"] = avance_estructurado(_Ctx())
+        trace.append(entrada)
     sesion.historial.append({"role": "assistant", "content": salida["texto_final"]})
     sesion.actualizar_estado(texto, salida["resultados_tools"])
     if o["estrategia"] == "estado" and len(sesion.historial) >= config.UMBRAL_COMPRESION and (len(sesion.historial) - config.UMBRAL_COMPRESION) % config.UMBRAL_COMPRESION == 0:

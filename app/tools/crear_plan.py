@@ -31,12 +31,16 @@ def plan_para_instrucciones(ctx: RunContextWrapper[dict]) -> str:
     plan = ctx.context.get("plan")
     if not plan:
         return ""
-    llamadas = [h for h in ctx.context.get("tools_llamadas", []) if h != "crear_plan"]
+    llamadas = [h for h in ctx.context.get("tools_llamadas", []) if h not in ("crear_plan", "crear_plan_estructurado")]
     lineas = []
+    if ctx.context.get("plan_estructurado"):
+        from tools.crear_plan_estructurado import avance_estructurado
+        avance_estructurado(ctx)                      # marca exacta: tool planeada contra tool llamada
     for i, p in enumerate(plan, 1):
-        # un paso se marca hecho cuando se llamó una tool cuyo nombre (o una de sus palabras) aparece en el paso
-        palabras = p["paso"].lower()
-        if not p["hecho"] and any(h in palabras or any(w in palabras for w in h.split("_") if len(w) > 4) for h in llamadas):
-            p["hecho"] = True
+        if not ctx.context.get("plan_estructurado"):
+            # plan libre: un paso se marca hecho cuando se llamó una tool cuyo nombre (o una de sus palabras) aparece en el paso
+            palabras = p["paso"].lower()
+            if not p["hecho"] and any(h in palabras or any(w in palabras for w in h.split("_") if len(w) > 4) for h in llamadas):
+                p["hecho"] = True
         lineas.append(f"{i}. {'✓' if p['hecho'] else '○'} {p['paso']}")
     return "\n\nTu plan (sigue el orden; ✓ hecho, ○ pendiente):\n" + "\n".join(lineas)

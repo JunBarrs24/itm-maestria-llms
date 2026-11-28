@@ -47,7 +47,7 @@ Flujo de un turno: `main.py` recibe el mensaje → `engines/turno.py` elige el d
 ## Controles de la cabecera
 
 * **Diseño**: quién elige el especialista y cómo se le llama. `routing` (el código, con regex), `modes` (el modelo, con `cambiar_modo`), `handoffs` (un agente de triage entrega el turno a un especialista con todo el historial), `handoffs, paquete mínimo` (igual, con solo el estado y el último mensaje), `orquestador` (agents as tools: el orquestador llama especialistas y responde él), `paralelo` (fan-out a todos los especialistas a la vez y síntesis), `grafo` (el código decide la ruta nodo por nodo; el modelo solo redacta). Mismas tools, mismos guardrails, mismo trace.
-* **Con plan** (routing y modes): el modelo escribe los pasos con `crear_plan` antes de actuar y los ve con su avance en cada vuelta. El trace muestra el plan y las tools llamadas, para ver si lo siguió.
+* **Plan** (routing y modes): `libre`, el modelo escribe los pasos como texto con `crear_plan`; `estructurado`, cada paso es una tool con argumentos (`crear_plan_estructurado`, que rechaza tools que el agente no tiene). En los dos, el plan aparece en las instrucciones con su avance en cada vuelta; con el estructurado el trace dice exacto qué faltó, qué se llamó fuera del plan y si siguió el orden.
 * **Proveedor**: OpenAI (Responses API, razonamiento configurable) o un endpoint compatible de Anthropic o Gemini si hay llave en `.env`.
 * **Contexto**: A historial completo, B ventana, C estado estructurado más resumen más ventana corta.
 * **Effort** y **Compresor**: razonamiento por turno y cómo se resume lo que sale de la ventana.

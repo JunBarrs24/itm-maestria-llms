@@ -40,7 +40,7 @@ class Mensaje(BaseModel):
     texto: str
     estrategia: Literal["completo", "ventana", "estado"] = "estado"
     diseno: Literal["routing", "modes", "handoffs", "handoffs_minimo", "orquestador", "paralelo", "grafo"] = "routing"
-    con_plan: bool = False            # plan mode: el modelo escribe los pasos antes de actuar (routing y modes)
+    con_plan: Literal[False, "libre", "estructurado"] | bool = False   # plan mode (routing y modes): texto libre o tools con argumentos
     proveedor: str = "openai"
     side_effects: bool = False        # permitir side effects automáticos; apagado, el SDK pausa y una persona decide
     effort: Optional[str] = None      # None usa REASONING_EFFORT

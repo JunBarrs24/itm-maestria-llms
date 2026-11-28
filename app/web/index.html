@@ -56,7 +56,9 @@
   <label>Effort <select id="effort"></select></label>
   <label>Compresor <select id="compresor"></select></label>
   <label><input type="checkbox" id="side_effects"> side effects automáticos</label>
-  <label title="routing y modes: el modelo escribe el plan antes de actuar"><input type="checkbox" id="con_plan"> con plan</label>
+  <label title="routing y modes: el modelo escribe el plan antes de actuar">Plan
+    <select id="con_plan"><option value="">sin plan</option><option value="libre">libre (texto)</option><option value="estructurado">estructurado (tools)</option></select>
+  </label>
   <label><input type="checkbox" id="stream"> streaming (SSE)</label>
   <button id="reiniciar" style="font-size:12px">reiniciar sesión</button>
   <span class="cfg" id="cfg"></span>
@@ -142,7 +144,7 @@ function render() {
       if (p.tipo === "agente") return `<div class="paso handoff"><b>Agente ${esc(p.nombre)}</b>${p.latencia_s}s</div>`;
       if (p.tipo === "modo") return `<div class="paso modo"><b>Cambio de modo ${esc(p.de)} → ${esc(p.a)}</b>el modelo lo decidió; en la siguiente vuelta ve otras instrucciones y otras tools</div>`;
       if (p.tipo === "nodo") return `<div class="paso modo"><b>Nodo ${esc(p.nombre)}</b>${esc(JSON.stringify(p.cambios)).slice(0, 300)}</div>`;
-      if (p.tipo === "plan") return `<div class="paso skill"><b>Plan del modelo · ${p.hechos}/${p.pasos.length} pasos marcados</b>${p.pasos.map((s, i) => `${i + 1}. ${esc(s)}`).join("<br>")}<br><span class="vacio">tools llamadas: ${esc(p.tools_llamadas.join(", "))}</span></div>`;
+      if (p.tipo === "plan") return `<div class="paso skill"><b>Plan del modelo (${esc(p.modo)}) · ${p.hechos}/${p.pasos.length} pasos marcados</b>${p.pasos.map((s, i) => `${i + 1}. ${esc(s)}`).join("<br>")}<br><span class="vacio">tools llamadas: ${esc(p.tools_llamadas.join(", "))}</span>${p.avance ? `<br><span class="vacio">faltaron: ${esc(p.avance.faltaron.join(", ") || "ninguna")} · fuera del plan: ${esc(p.avance.fuera_del_plan.join(", ") || "ninguna")} · siguió el orden: ${p.avance.siguio_el_orden ? "sí" : "no"}</span>` : ""}</div>`;
       if (p.tipo === "skill") return `<div class="paso skill"><b>Skill cargado: ${esc(p.nombre)}</b>~${p.tokens_aprox} tokens que solo viajan cuando hacen falta</div>`;
       if (p.tipo === "modelo") return `<div class="paso modelo"><b>Llamada al modelo (vuelta ${p.vuelta})</b>${p.latencia_s}s · in ${p.input_tokens} · out ${p.output_tokens} · razonamiento ${p.reasoning_tokens}${p.pide_tools.length ? " · pide: " + esc(p.pide_tools.join(", ")) : " · responde"}</div>`;
       if (p.tipo === "tool") return `<div class="paso tool"><b>Tool ${esc(p.nombre)} · ${esc(p.decision)}</b>args: ${esc(JSON.stringify(p.args))}<pre>${esc(JSON.stringify(p.resultado, null, 1))}</pre></div>`;
@@ -167,7 +169,7 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { tab =
 
 function cuerpo(texto) {
   return { sesion_id: sesionId, texto, estrategia: $("#estrategia").value, diseno: $("#diseno").value, proveedor: $("#proveedor").value,
-           side_effects: $("#side_effects").checked, con_plan: $("#con_plan").checked, effort: $("#effort").value, compresor: $("#compresor").value };
+           side_effects: $("#side_effects").checked, con_plan: $("#con_plan").value || false, effort: $("#effort").value, compresor: $("#compresor").value };
 }
 $("#entrada").onsubmit = async e => {
   e.preventDefault();
