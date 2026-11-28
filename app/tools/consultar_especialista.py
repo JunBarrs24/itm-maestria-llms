@@ -16,22 +16,22 @@ tools: un agente es una tool más, y el contrato (qué entra, qué sale) es una 
 from __future__ import annotations
 
 # from typing import Literal, Optional
-#
+
 # from agents import Runner
-#
+
 # from agents_app.triage import especialista
 # from tools.registry import RunContextWrapper, function_tool, progreso
-#
-#
+
+
 # @progreso("Consultando al especialista…")
 # @function_tool
 # async def consultar_especialista(ctx: RunContextWrapper[dict], tema: Literal["facturacion", "acceso", "tecnico", "web"],
 #                                  pregunta: str, folio: Optional[str] = None, usuario: Optional[str] = None) -> dict:
 #     """Pide a un especialista que atienda una parte del caso y devuelve su respuesta con lo que hizo.
-#
+
 #     Úsala cuando el caso tenga un tema que no es el tuyo, o varios temas: una llamada por tema. Da la
 #     pregunta tal como la haría el cliente; el folio y el usuario, si los conoces.
-#
+
 #     Args:
 #         tema: El especialista: facturacion (cargos, reembolsos, planes), acceso (contraseñas, 2FA), tecnico (errores), web (internet).
 #         pregunta: Lo que hay que resolver, en una o dos frases, sin el historial.
@@ -48,8 +48,8 @@ from __future__ import annotations
 #     u = r.context_wrapper.usage
 #     return {"respuesta": str(r.final_output), "tools_usadas": usadas, "side_effects": [t for t in usadas if t in ("reembolsar", "escalar_a_humano")],
 #             "tokens": u.input_tokens + u.output_tokens, "vueltas": u.requests}
-#
-#
+
+
 # Para probarla: descomentar, agregar "consultar_especialista" a un modo en modes/modes.py (por ejemplo
 # a "general"), y mandar un caso de dos temas con el diseño routing. En el trace se ve la tool con su
 # dict de salida al lado del agente anidado. Comparar con el diseño orquestador: misma sub-corrida,
