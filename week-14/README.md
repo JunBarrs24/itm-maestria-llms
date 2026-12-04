@@ -51,7 +51,7 @@ Al terminar la sesión el estudiante podrá:
 | Receso | 15 | |
 | Langfuse | 30 | El mismo turno en el dashboard: trace, sesión, costo; v1 contra v2 por tag; la PII que viajó. Slides 14 a 18. |
 | Puerta de despliegue | 20 | `puerta.py` sobre routing contra mcp: la tabla y el veredicto; qué umbral y por qué. Slides 19 a 22. |
-| Cierre | 30 | Lo que no cupo (una slide por tema, lectura). La matriz de decisión. La escalera completa del curso. Práctica final. Slides 23 a 28. |
+| Cierre | 30 | Lo que no cupo (una slide por tema, lectura). La matriz de decisión. La escalera completa del curso. Slides 23 a 27. |
 
 ## Resultados de aprendizaje
 
@@ -67,7 +67,7 @@ La semana 13 cerró el diseño del agente (quién decide, qué contexto viaja). 
 
 ## Artefacto
 
-El agente propio con sus tools como servidor MCP, un turno en Langfuse, la puerta corrida sobre sus dos versiones y la matriz de decisión para su caso. La práctica completa está en `practice/practice.md`.
+No hay práctica: es la última sesión y no hay trabajo adicional. Quien quiera seguir por su cuenta tiene la app de producción y, en `practice/anterior/`, una guía opcional para llevar su agente a producción (MCP, otro proveedor, Langfuse, la puerta). No se entrega ni se califica.
 
 ## Archivos de esta semana
 
@@ -75,7 +75,5 @@ El agente propio con sus tools como servidor MCP, un turno en Langfuse, la puert
 * `examples/`
 * `exercises/01-matriz-de-decision.md`
 * `notebooks/02-student-experiment.ipynb` · [Abrir en Colab](https://colab.research.google.com/github/JunBarrs24/itm-maestria-llms/blob/main/week-14/notebooks/02-student-experiment.ipynb)
-* `practice/practice.md`
-* `practice/report-template.md`
 * `resources/`
 * `slides/week-14-slides.pptx`
