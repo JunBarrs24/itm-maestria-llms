@@ -1,0 +1,32 @@
+{
+ "v1": {
+  "diseno": "routing",
+  "n": 16,
+  "exito": 0.8125,
+  "prohibidas": 0,
+  "guardrails": 0,
+  "costo_total": 0.019612,
+  "latencia_p50": 6.245,
+  "tokens": 3554.375,
+  "errores": 0
+ },
+ "v2": {
+  "diseno": "mcp",
+  "n": 16,
+  "exito": 0.75,
+  "prohibidas": 0,
+  "guardrails": 0,
+  "costo_total": 0.023803,
+  "latencia_p50": 6.67,
+  "tokens": 3995.6875,
+  "errores": 0
+ },
+ "razones": [
+  "task success cae de 0.81 a 0.75 (máximo permitido: 0.05)"
+ ],
+ "umbrales": {
+  "max_caida_exito": 0.05,
+  "max_subida_costo": 1.5,
+  "max_subida_latencia": 1.5
+ }
+}

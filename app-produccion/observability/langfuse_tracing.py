@@ -1,0 +1,51 @@
+"""Observabilidad con Langfuse Cloud: el mismo trace que ya pinta la app, persistido y comparable (semana 14).
+
+Cómo entra: el Agents SDK no habla con Langfuse directo. OpenInference instrumenta el SDK y emite
+spans OpenTelemetry (agent, llm, tool, guardrail); el cliente de Langfuse es el exportador OTel.
+Tres líneas, y cada corrida aparece en el dashboard con sesión, usuario, tags, tokens y costo.
+
+Se activa solo si hay llaves en .env (LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, LANGFUSE_BASE_URL).
+Sin llaves, la app funciona igual y esta capa no hace nada: la observabilidad externa es un añadido,
+nunca una dependencia del turno.
+
+Lo que Langfuse da que el panel Trace no: historial entre sesiones, agregados (costo por día, p95 de
+latencia), comparar dos versiones por tag, y ver la PII que viajó en el contexto.
+"""
+from __future__ import annotations
+
+import contextlib
+import os
+
+ACTIVO = bool(os.environ.get("LANGFUSE_PUBLIC_KEY") and os.environ.get("LANGFUSE_SECRET_KEY"))
+_cliente = None
+
+
+def activar() -> bool:
+    """Instrumenta el SDK una vez. Devuelve si quedó activo."""
+    global _cliente
+    if not ACTIVO or _cliente is not None:
+        return ACTIVO
+    os.environ.setdefault("LANGFUSE_HOST", os.environ.get("LANGFUSE_BASE_URL", "https://cloud.langfuse.com"))
+    from langfuse import get_client
+    from openinference.instrumentation.openai_agents import OpenAIAgentsInstrumentor
+    _cliente = get_client()
+    OpenAIAgentsInstrumentor().instrument()
+    return True
+
+
+@contextlib.contextmanager
+def turno(sesion_id: str, usuario_id: str | None, diseno: str, version: str = "v1", extra: dict | None = None):
+    """Envuelve una corrida: un trace de Langfuse con sesión, usuario y tags. Debe abrirse en el mismo
+    hilo donde corre Runner.run (engines/sdk.py lo hace dentro de la corrutina)."""
+    if not activar():
+        yield None
+        return
+    with _cliente.start_as_current_span(name=f"turno:{diseno}") as span:
+        span.update_trace(session_id=sesion_id, user_id=usuario_id or "anonimo", tags=[diseno, version],
+                          metadata={"diseno": diseno, "version": version, **(extra or {})})
+        yield {"trace_id": span.trace_id, "url": _cliente.get_trace_url(trace_id=span.trace_id)}
+
+
+def vaciar() -> None:
+    if _cliente is not None:
+        _cliente.flush()
