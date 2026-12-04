@@ -40,10 +40,13 @@ def turno(sesion_id: str, usuario_id: str | None, diseno: str, version: str = "v
     if not activar():
         yield None
         return
-    with _cliente.start_as_current_span(name=f"turno:{diseno}") as span:
-        span.update_trace(session_id=sesion_id, user_id=usuario_id or "anonimo", tags=[diseno, version],
-                          metadata={"diseno": diseno, "version": version, **(extra or {})})
-        yield {"trace_id": span.trace_id, "url": _cliente.get_trace_url(trace_id=span.trace_id)}
+    from langfuse import propagate_attributes
+    # SDK 4.x: start_as_current_observation abre el span raíz; propagate_attributes pone sesión, usuario, tags y versión
+    # en todos los spans hijos (los que emite OpenInference por cada llamada, tool y guardrail).
+    with _cliente.start_as_current_observation(name=f"turno:{diseno}", as_type="agent") as span:
+        with propagate_attributes(session_id=sesion_id, user_id=usuario_id or "anonimo", tags=[diseno, version], version=version,
+                                  metadata={"diseno": diseno, "version": version, **{k: str(v) for k, v in (extra or {}).items()}}):
+            yield {"trace_id": span.trace_id, "url": _cliente.get_trace_url(trace_id=span.trace_id)}
 
 
 def vaciar() -> None:
