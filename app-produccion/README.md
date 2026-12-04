@@ -9,7 +9,8 @@ La mesa de soporte de Facturio como aplicación que corre en tu máquina: un cha
 ```
 pip install -r requirements.txt
 cp .env.example .env        # tu llave individual de OpenAI
-python app.py               # http://localhost:8011  (PORT=8013 python app.py si el puerto está ocupado)
+python -m mcp_server.servidor   # terminal 1: el servidor MCP en http://127.0.0.1:8020/mcp
+python app.py                   # terminal 2: la app en http://localhost:8011  (PORT=8013 si está ocupado)
 pytest tests/               # pruebas sin modelo, en segundos
 python -m evals.harness --disenos routing,modes --corridas 3 --juez   # evaluación medida, unos centavos
 ```
@@ -25,13 +26,13 @@ python -m evals.harness --disenos routing,modes --corridas 3 --juez   # evaluaci
 | `guardrails/` | Validaciones deterministas de entrada (antes del modelo) y de salida (sobre la respuesta). | 10, 12 |
 | `modes/` | Un agente, varios modos: instrucciones (`.md`) más tools visibles por modo; el routing por regex. | 8, 12 |
 | `skills/` | Procedimientos en `SKILL.md` que el agente carga cuando hacen falta. | 12 |
-| `agents_app/` | Quién atiende: routing, modes, triage con handoffs, orquestador (agents as tools), paralelo, grafo en Python puro. | 12, 13 |
+| `agents_app/` | Quién atiende: routing (línea base) y mcp. | 12, 14 |
 | `engines/` | El loop (Agents SDK), la pausa y reanudación, el streaming, el trace y el turno completo. | 10 |
 | `providers/` | Con qué API se habla: OpenAI, o un endpoint compatible de Anthropic o Gemini. | 12 |
 | `evals/` | Gold set, harness de N corridas por diseño, juez LLM, resultados. | 10, 12 |
 | `tests/` | Pruebas sin modelo: políticas, guardrails, registro de tools. | 12 |
 | `web/` | La página (`index.html`), sin framework. | 8 |
-| `mcp_server/` | Las tools de lectura de Facturio como servidor MCP (stdio), con la demo de inyección por tool result. | 14 |
+| `mcp_server/` | Las tools de lectura de Facturio como servidor MCP (JSON-RPC sobre HTTP, otra terminal), con la demo de inyección por tool result. | 14 |
 | `observability/` | Langfuse Cloud como exportador OpenTelemetry del SDK; se activa con llaves en `.env`. | 14 |
 | `main.py`, `config.py`, `app.py` | FastAPI y endpoints; configuración desde `.env`; punto de entrada. | |
 
@@ -50,8 +51,7 @@ Flujo de un turno: `main.py` recibe el mensaje → `engines/turno.py` elige el d
 
 ## Controles de la cabecera
 
-* **Diseño**: quién elige el especialista y cómo se le llama. `mcp` (semana 14): las tools de lectura vienen del servidor MCP; `reembolsar` y `escalar_a_humano` siguen locales con `needs_approval`. `routing` (el código, con regex), `modes` (el modelo, con `cambiar_modo`), `handoffs` (un agente de triage entrega el turno a un especialista con todo el historial), `handoffs, paquete mínimo` (igual, con solo el estado y el último mensaje), `orquestador` (agents as tools: el orquestador llama especialistas y responde él), `paralelo` (fan-out a todos los especialistas a la vez y síntesis), `grafo` (el código decide la ruta nodo por nodo; el modelo solo redacta). Mismas tools, mismos guardrails, mismo trace.
-* **Plan** (routing y modes): `libre`, el modelo escribe los pasos como texto con `crear_plan`; `estructurado`, cada paso es una tool con argumentos (`crear_plan_estructurado`, que rechaza tools que el agente no tiene). En los dos, el plan aparece en las instrucciones con su avance en cada vuelta; con el estructurado el trace dice exacto qué faltó, qué se llamó fuera del plan y si siguió el orden.
+* **Diseño**: `routing` (todas las tools en este proceso) o `mcp` (las de lectura vienen del servidor MCP que corre en otra terminal, por JSON-RPC sobre HTTP; `reembolsar` y `escalar_a_humano` siguen locales con `needs_approval`). Los otros diseños de las semanas 12 y 13 están en `course/app/`. `routing` (el código, con regex), `modes` (el modelo, con `cambiar_modo`), `handoffs` (un agente de triage entrega el turno a un especialista con todo el historial), `handoffs, paquete mínimo` (igual, con solo el estado y el último mensaje), `orquestador` (agents as tools: el orquestador llama especialistas y responde él), `paralelo` (fan-out a todos los especialistas a la vez y síntesis), `grafo` (el código decide la ruta nodo por nodo; el modelo solo redacta). Mismas tools, mismos guardrails, mismo trace.
 * **Proveedor**: OpenAI (Responses API, razonamiento configurable), un endpoint compatible de Anthropic o Gemini (el adaptador a mano de `providers/`), o `litellm-openai` y `litellm-anthropic` (LiteLLM: dos líneas, cien proveedores, sin razonamiento configurable).
 * **Contexto**: A historial completo, B ventana, C estado estructurado más resumen más ventana corta.
 * **Effort** y **Compresor**: razonamiento por turno y cómo se resume lo que sale de la ventana.

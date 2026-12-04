@@ -30,6 +30,11 @@ def activar() -> bool:
     from openinference.instrumentation.openai_agents import OpenAIAgentsInstrumentor
     _cliente = get_client()
     OpenAIAgentsInstrumentor().instrument()
+    # El instrumentador reemplaza la lista de procesadores del SDK: se vuelve a registrar el de la app,
+    # si no el panel Trace se queda vacío cuando Langfuse está activo.
+    from agents.tracing import add_trace_processor
+    from engines.tracing import PROCESADOR
+    add_trace_processor(PROCESADOR)
     return True
 
 

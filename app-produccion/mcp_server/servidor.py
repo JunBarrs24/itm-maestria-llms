@@ -13,10 +13,13 @@ terceros ofreciera "reembolsar", el cliente tendría que decidir si confía.
 que intenta dar órdenes al asistente. El servidor la devuelve tal cual (es un dato); lo que la
 contiene son las capas de la app (tools visibles, needs_approval, política), no el servidor.
 
-Transporte: stdio. Este proceso habla JSON-RPC por stdin/stdout, así que no debe imprimir nada a
-stdout; los diagnósticos van a stderr. Lo arranca el agente (engines/sdk.py) con MCPServerStdio.
+Transporte: streamable HTTP. Es un servidor aparte, en su propio puerto, y la app le habla por
+JSON-RPC sobre HTTP (POST /mcp). Se arranca a mano en otra terminal, antes que la app:
 
-Uso directo (para depurar):  python -m mcp_server.servidor
+    python -m mcp_server.servidor            # http://127.0.0.1:8020/mcp  (MCP_PORT en .env para cambiarlo)
+
+Con dos terminales se ve lo que MCP es: dos procesos, un protocolo entre ellos. Si el servidor no
+está arriba, el diseño mcp de la app lo dice en el panel.
 """
 from __future__ import annotations
 
@@ -82,4 +85,9 @@ def politica_reembolsos() -> str:
 
 
 if __name__ == "__main__":
-    server.run("stdio")
+    import os
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+    puerto = int(os.environ.get("MCP_PORT", "8020"))
+    print(f"Servidor MCP de Facturio en http://127.0.0.1:{puerto}/mcp  (JSON-RPC sobre HTTP; Ctrl+C para parar)", file=sys.stderr)
+    server.run("streamable-http", host="127.0.0.1", port=puerto)

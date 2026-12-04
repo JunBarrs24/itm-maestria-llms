@@ -5,7 +5,6 @@ es un archivo .md con las instrucciones y una lista de tools visibles. Quién ca
 decisión de diseño de la semana 12:
 
   routing   el código, con un regex sobre el mensaje, antes de llamar al modelo (semana 8);
-  modes     el modelo, con la tool `cambiar_modo` (como los modes de PostHog);
   handoffs  otro agente, entregando el turno (agents/triage.py).
 
 En el SDK el mecanismo es `is_enabled` por tool e `instructions` como función: ambos leen el modo
@@ -20,9 +19,6 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 
 MODOS: dict[str, dict] = {
-    # modo de arranque del diseño modes: angosto a propósito, para que elegir especialista sea una decisión real
-    "inicio": {"tools": ["buscar_documentacion"],
-               "descripcion": "Modo de arranque: solo puede leer la documentación; debe cambiar a un especialista para actuar."},
     "general": {"tools": ["consultar_factura", "consultar_plan", "buscar_documentacion", "reembolsar", "escalar_a_humano", "web_search", "leer_pagina"],
                 "descripcion": "Cualquier tema; todas las tools."},
     "facturacion": {"tools": ["consultar_factura", "consultar_plan", "buscar_documentacion", "reembolsar", "escalar_a_humano"],

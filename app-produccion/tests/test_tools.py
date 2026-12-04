@@ -8,7 +8,7 @@ from tools.registry import registrar
 
 def test_registro_descubre_las_tools():
     t = registrar()
-    assert {"consultar_factura", "consultar_plan", "buscar_documentacion", "reembolsar", "escalar_a_humano", "cambiar_modo", "cargar_skill"} <= set(t)
+    assert {"consultar_factura", "consultar_plan", "buscar_documentacion", "reembolsar", "escalar_a_humano", "cargar_skill"} <= set(t)
 
 
 def test_side_effects_marcados():

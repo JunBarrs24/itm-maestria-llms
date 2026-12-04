@@ -15,7 +15,7 @@ Cuatro cosas, y cada una se ve en la app: las tools fuera del proceso (MCP), el 
 Al terminar la sesión el estudiante podrá:
 
 * explicar qué cambia cuando una tool vive en otro proceso (descubrimiento, transporte, confianza) y qué no cambia (la autorización sigue en la aplicación);
-* levantar un servidor MCP con `MCPServer`, consumirlo desde un agente con `MCPServerStdio` y leer sus llamadas en el trace;
+* levantar un servidor MCP con `MCPServer` en su propio proceso, consumirlo desde un agente con `MCPServerStreamableHttp` y leer sus llamadas en el trace y en la terminal del servidor;
 * demostrar una inyección por tool result y decir qué capa la contuvo;
 * comparar el adaptador de proveedor a mano con LiteLLM: qué se gana (cien proveedores) y qué se pierde (razonamiento configurable, visibilidad del formato);
 * instrumentar el SDK con OpenInference y Langfuse, y leer en el dashboard sesión, costo, latencia y la comparación por versión;
@@ -32,8 +32,8 @@ Al terminar la sesión el estudiante podrá:
 
 | Concepto | Mecanismo | Dónde está |
 | --- | --- | --- |
-| MCP: servidor | `MCPServer` con `@tool`, `@resource`; transporte stdio; JSON-RPC | `mcp_server/servidor.py` |
-| MCP: cliente | `MCPServerStdio(params)`, `Agent(mcp_servers=[…])`; `tools/list` al conectar | `agents_app/mcp.py`, `engines/sdk.py` |
+| MCP: servidor | `MCPServer` con `@tool`, `@resource`; JSON-RPC sobre HTTP en otra terminal (`:8020/mcp`) | `mcp_server/servidor.py` |
+| MCP: cliente | `MCPServerStreamableHttp(url)`, `Agent(mcp_servers=[…])`; `initialize` y `tools/list` al conectar | `agents_app/mcp.py`, `engines/sdk.py` |
 | Diferencia con function calling | la tool no está en el proceso: se descubre, se llama por el protocolo, y es de un tercero | la comparación `routing` contra `mcp` en el trace |
 | Inyección por tool result | un dato que trae órdenes; lo contienen las capas, no el prompt | `notas_internas` de u005 |
 | Proveedor: a mano contra LiteLLM | `OpenAIChatCompletionsModel` sobre endpoint compatible (10 líneas) contra `LitellmModel("anthropic/…")` (2 líneas) | `providers/models.py` |
@@ -59,7 +59,7 @@ El estudiante sale con la app de producción corriendo, el trace de una llamada 
 
 ## Demo
 
-`course/app-produccion/` con el diseño `mcp`, los proveedores `litellm-*` y las llaves de Langfuse en `.env`. `python -m evals.puerta --v1 routing --v2 mcp --corridas 3` para la puerta.
+`course/app-produccion/` con dos terminales: `python -m mcp_server.servidor` y `python app.py`. Diseños `routing` y `mcp`, proveedores `litellm-*`, llaves de Langfuse en `.env`. Los demás diseños de las semanas 12 y 13 siguen en `course/app/`. `python -m evals.puerta --v1 routing --v2 mcp --corridas 3` para la puerta.
 
 ## Conexión con la semana anterior
 

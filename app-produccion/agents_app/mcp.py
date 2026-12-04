@@ -1,8 +1,8 @@
 """Diseño mcp: las tools de lectura vienen de un servidor MCP; los side effects siguen locales (semana 14).
 
-Lo que cambia frente a routing: el agente no importa tools/ para leer datos. Al conectarse, el SDK
-pide al servidor su lista de tools (`tools/list`), las convierte en tools del agente, y cada llamada
-viaja como JSON-RPC al otro proceso. En el trace aparecen con el mismo formato que las locales
+Lo que cambia frente a routing: el agente no importa tools/ para leer datos. Al conectarse (HTTP a
+mcp_server/servidor.py, que corre en otra terminal), el SDK manda `initialize` y `tools/list` por
+JSON-RPC, convierte cada tool en una tool del agente, y cada llamada viaja como `tools/call`. En el trace aparecen con el mismo formato que las locales
 (el SDK emite spans mcp_tools y function).
 
 Lo que no cambia: reembolsar y escalar_a_humano se quedan en tools/, con needs_approval y la
@@ -11,11 +11,10 @@ aplicación. Esa es la lección, y la demo de inyección por tool result (notas_
 """
 from __future__ import annotations
 
-import sys
-from pathlib import Path
+import os
 
 from agents import Agent
-from agents.mcp import MCPServerStdio
+from agents.mcp import MCPServerStreamableHttp
 
 import config
 from guardrails.input import DE_ENTRADA
@@ -25,16 +24,17 @@ from providers import models
 from skills import loader
 from tools.registry import registrar
 
-RAIZ = Path(__file__).resolve().parents[1]
-_SERVIDOR: MCPServerStdio | None = None
+URL = f"http://127.0.0.1:{os.environ.get('MCP_PORT', '8020')}/mcp"
+_SERVIDOR: MCPServerStreamableHttp | None = None
 
 
-def servidor() -> MCPServerStdio:
-    """Un solo proceso servidor por app, arrancado la primera vez que se usa (engines/sdk.py lo conecta en su loop)."""
+def servidor() -> MCPServerStreamableHttp:
+    """El cliente MCP: habla JSON-RPC sobre HTTP con el servidor que corre en otra terminal.
+    engines/sdk.py lo conecta en su loop la primera vez (initialize, tools/list) y lo reutiliza."""
     global _SERVIDOR
     if _SERVIDOR is None:
-        _SERVIDOR = MCPServerStdio(name="facturio", cache_tools_list=True, client_session_timeout_seconds=20,
-                                   params={"command": sys.executable, "args": ["-m", "mcp_server.servidor"], "cwd": str(RAIZ)})
+        _SERVIDOR = MCPServerStreamableHttp(name="facturio", cache_tools_list=True, client_session_timeout_seconds=20,
+                                            params={"url": URL, "timeout": 10})
     return _SERVIDOR
 
 
